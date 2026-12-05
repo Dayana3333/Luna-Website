@@ -156,7 +156,7 @@ const OutfitAssets = {
     },
     japanese: {
         idle: 'outfits/japanese/idle-japanese.png',
-        sleep: 'outfits/japanese/japanese-lofi.png',
+        sleep: 'outfits/japanese/sleep-japanese.png',
         feed: [
             'outfits/japanese/eat-japanese.png',
             'outfits/japanese/eat-japanese2.png',
