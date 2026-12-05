@@ -120,15 +120,14 @@ const OutfitAssets = {
         pet: 'outfits/christmas/luna-christmas-happy.png',
     },
     cyberpunk: {
-        idle: 'outfits/cyberpunk/raccoon-sitting-techwear.png',
-        sleep: 'outfits/cyberpunk/raccoon-sitting-techwear.png',
+        idle: 'outfits/cyberpunk/idle-techware',
+        sleep: 'outfits/cyberpunk/sleep-techware.png',
         feed: [
-            'outfits/cyberpunk/raccoon-eating-ramen-techwear.png',
-            'outfits/cyberpunk/raccoon-ramen-bowl-techwear.png',
-            'outfits/cyberpunk/raccoon-pizza-techwear.png',
+            'outfits/cyberpunk/eat-techware.png',
+            'outfits/cyberpunk/eat-techware2.png',
         ],
-        water: 'outfits/cyberpunk/raccoon-boba-ramen-techwear.png',
-        pet: 'outfits/cyberpunk/raccoon-hearts-techwear.png',
+        water: 'outfits/cyberpunk/drink-techware.png',
+        pet: 'outfits/cyberpunk/pet-techware.png',
     },
 };
 
