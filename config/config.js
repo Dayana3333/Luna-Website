@@ -125,14 +125,14 @@ const OutfitAssets = {
         pet: 'imgs/pet_raccoon.png',
     },
     christmas: {
-        idle: 'outfits/christmas/luna-christmas-bowl.png',
-        sleep: 'outfits/christmas/luna-christmas-sleep.png',
+        idle: 'outfits/christmas/idle-xmas.png',
+        sleep: 'outfits/christmas/sleep-xmas.png',
         feed: [
-            'outfits/christmas/luna-christmas-ramen.png',
-            'outfits/christmas/luna-christmas-pizza.png',
+            'outfits/christmas/eat-xmas.png',
+            'outfits/christmas/eat-xmas2.png',
         ],
-        water: 'outfits/christmas/luna-christmas-boba-ramen.png',
-        pet: 'outfits/christmas/luna-christmas-happy.png',
+        water: 'outfits/christmas/drink-xmas.png',
+        pet: 'outfits/christmas/pet-xmas.png',
     },
     cyberpunk: {
         idle: 'outfits/cyberpunk/idle-techware.png',
