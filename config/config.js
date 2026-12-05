@@ -96,7 +96,7 @@ const OutfitItemsData = [
         id: 'cyberpunk',
         name: 'Cyberpunk Techwear',
         price: 5000,
-        image: 'outfits/cyberpunk/raccoon-sitting-techwear.png',
+        image: 'outfits/cyberpunk/idle-techware.png',
         outfitId: 'cyberpunk',
     },
 ];
@@ -120,7 +120,7 @@ const OutfitAssets = {
         pet: 'outfits/christmas/luna-christmas-happy.png',
     },
     cyberpunk: {
-        idle: 'outfits/cyberpunk/idle-techware',
+        idle: 'outfits/cyberpunk/idle-techware.png',
         sleep: 'outfits/cyberpunk/sleep-techware.png',
         feed: [
             'outfits/cyberpunk/eat-techware.png',
