@@ -96,7 +96,7 @@ const OutfitItemsData = [
     {
         id: 'cyberpunk',
         name: 'Cyberpunk Techwear',
-        price: 10000,
+        price: 20000,
         image: 'outfits/cyberpunk/idle-techware.png',
         outfitId: 'cyberpunk',
     },
