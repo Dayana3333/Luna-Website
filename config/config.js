@@ -90,14 +90,22 @@ const ShopItemsData = [
     { id: 'dango', name: 'Dango', price: 65, image: 'imgs/dango.png' },
 ];
 
+// Add more outfits
 const OutfitItemsData = [
     { id: 'classic', name: 'Classic Luna', price: 0, image: 'imgs/raccoon.png', outfitId: 'classic' },
     {
         id: 'cyberpunk',
         name: 'Cyberpunk Techwear',
-        price: 5000,
+        price: 10000,
         image: 'outfits/cyberpunk/idle-techware.png',
         outfitId: 'cyberpunk',
+    },
+    {
+        id: 'lofi',
+        name: 'Lofi Streamer',
+        price: 2000,
+        image: 'outfits/lofi/raccoon_lofi.png',
+        outfitId: 'lofi',
     },
 ];
 
@@ -128,6 +136,16 @@ const OutfitAssets = {
         ],
         water: 'outfits/cyberpunk/drink-techware.png',
         pet: 'outfits/cyberpunk/pet-techware.png',
+    },
+    lofi: {
+        idle: 'outfits/lofi/raccoon_lofi.png',
+        sleep: 'outfits/lofi/sleep_lofi.png',
+        feed: [
+            'outfits/lofi/eat_lofi.png',
+            'outfits/lofi/eat_lofi2.png',
+        ],
+        water: 'outfits/lofi/drink_lofi.png',
+        pet: 'outfits/lofi/pet_lofi.png',
     },
 };
 
