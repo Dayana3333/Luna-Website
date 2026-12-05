@@ -1,5 +1,6 @@
 // Discord SDK is bundled locally as a real ES module with no external imports.
 import { DiscordSDK, patchUrlMappings } from "../vendor/discord-sdk.js?v=68";
+import { getActiveTheme } from "./themes.js?v=69";
 
 // Supabase is loaded globally via a <script> tag in index.html (see vendor/supabase.js),
 // so it's available here as window.supabase — no import needed, this avoids CSP issues.
@@ -78,19 +79,65 @@ try {
 // Shop items data structure for search and sorting
 const ShopItemsData = [
     { id: 'bubble_tea', name: 'Bubble Tea', price: 70, image: 'imgs/bubble-tea.png' },
-    {id: 'matcha_tea', name: 'Matcha Tea', price: 50, image: 'imgs/matcha_tea.png'},
+    { id: 'matcha_tea', name: 'Matcha Tea', price: 50, image: 'imgs/matcha_tea.png' },
     { id: 'pork_buns', name: 'Steamed Buns', price: 130, image: 'imgs/buns.png' },
     { id: 'ramen', name: 'Ramen', price: 150, image: 'imgs/ramen.png' },
-    {id: 'dorayaki', name: 'Dorayaki', price: 75, image: 'imgs/dorayaki.png'},
-    {id: 'mochi', name: 'Mochi', price: 60, image: 'imgs/mochi.png'},
-    {id: 'sashimi', name: 'Sashimi', price: 80, image: 'imgs/sashimi.png'},
-    {id: 'sushi', name: 'Sushi', price: 80, image: 'imgs/sushi.png'},
-    {id: 'onigiri', name: 'Onigiri', price: 75, image: 'imgs/onigiri.png'},
-    {id: 'dango', name: 'Dango', price: 65, image: 'imgs/dango.png'},
-]; 
+    { id: 'dorayaki', name: 'Dorayaki', price: 75, image: 'imgs/dorayaki.png' },
+    { id: 'mochi', name: 'Mochi', price: 60, image: 'imgs/mochi.png' },
+    { id: 'sashimi', name: 'Sashimi', price: 80, image: 'imgs/sashimi.png' },
+    { id: 'sushi', name: 'Sushi', price: 80, image: 'imgs/sushi.png' },
+    { id: 'onigiri', name: 'Onigiri', price: 75, image: 'imgs/onigiri.png' },
+    { id: 'dango', name: 'Dango', price: 65, image: 'imgs/dango.png' },
+];
+
+const OutfitItemsData = [
+    { id: 'classic', name: 'Classic Luna', price: 0, image: 'imgs/raccoon.png', outfitId: 'classic' },
+    {
+        id: 'cyberpunk',
+        name: 'Cyberpunk Techwear',
+        price: 5000,
+        image: 'outfits/cyberpunk/raccoon-sitting-techwear.png',
+        outfitId: 'cyberpunk',
+    },
+];
+
+const OutfitAssets = {
+    classic: {
+        idle: 'imgs/raccoon.png',
+        sleep: 'imgs/sleep_raccoon.png',
+        feed: ['imgs/eat_raccoon.png', 'imgs/eat_raccoon_2.png'],
+        water: 'imgs/drink_raccoon.png',
+        pet: 'imgs/pet_raccoon.png',
+    },
+    christmas: {
+        idle: 'outfits/christmas/luna-christmas-happy.png',
+        sleep: 'outfits/christmas/luna-christmas-sleep.png',
+        feed: [
+            'outfits/christmas/luna-christmas-ramen.png',
+            'outfits/christmas/luna-christmas-boba-ramen.png',
+            'outfits/christmas/luna-christmas-pizza.png',
+        ],
+        water: 'outfits/christmas/luna-christmas-bowl.png',
+        pet: 'outfits/christmas/luna-christmas-happy.png',
+    },
+    cyberpunk: {
+        idle: 'outfits/cyberpunk/raccoon-sitting-techwear.png',
+        sleep: 'outfits/cyberpunk/raccoon-sitting-techwear.png',
+        feed: [
+            'outfits/cyberpunk/raccoon-eating-ramen-techwear.png',
+            'outfits/cyberpunk/raccoon-ramen-bowl-techwear.png',
+            'outfits/cyberpunk/raccoon-pizza-techwear.png',
+        ],
+        water: 'outfits/cyberpunk/raccoon-boba-ramen-techwear.png',
+        pet: 'outfits/cyberpunk/raccoon-hearts-techwear.png',
+    },
+};
 
 let filteredShopItems = [...ShopItemsData];
 let currentShopSort = 'none';
+let currentShopCategory = 'foods';
+let currentPetPose = 'idle';
+let currentAnimationClass = null;
 
 // ==========================================
 // DISCORD ACTIVITY INDÍTÁS ÉS PRESENCE
@@ -117,6 +164,8 @@ async function setupDiscordActivity() {
     if (!discordSdk) {
         console.log("Local mode — no Discord SDK.");
         currentSaveKey = "default_local_testing";
+        setPetImage();
+        updateShopDisplay();
         FetchPetData();
         startPolling();
         return;
@@ -144,6 +193,8 @@ async function setupDiscordActivity() {
         }
         await discordSdk.commands.authenticate({ access_token });
         currentSaveKey = discordSdk.guildId || discordSdk.channelId || "default_local_testing";
+        setPetImage();
+        updateShopDisplay();
         // Fetch the authenticated user's identity
         try {
             const userRes = await fetch("https://discord.com/api/users/@me", {
@@ -160,6 +211,8 @@ async function setupDiscordActivity() {
     } catch (error) {
         console.error("Discord Activity error:", error);
         currentSaveKey = "default_local_testing";
+        setPetImage();
+        updateShopDisplay();
         FetchPetData();
         startPolling();
     }
@@ -449,24 +502,32 @@ const gameTitles = ["Tic-Tac-Toe", "Luna Memory Match", "Sushi Tap", "Word Scram
 // HÁTTÉR (NAP/ÉJ CIKLUS)
 // ==========================================
 
-const DayBackgrounds = [
-    "url('imgs/daylight_wp_1.jpg')",
-    "url('imgs/daylight_wp_2.png')"
-];
-
-const NightBackgrounds = [
-    "url('imgs/night_wp_1.jpg')",
-    "url('imgs/night_wp_2.jpg')"
-];
-
 function SetBackground() {
     const Hour = new Date().getHours();
     const IsDay = Hour >= 6 && Hour < 20;
+    const theme = getActiveTheme();
+    const backgrounds = IsDay ? theme.backgrounds.day : theme.backgrounds.night;
+    document.documentElement.dataset.theme = theme.id;
+    Body.style.backgroundImage = backgrounds[
+        (IsDay ? Hour - 6 : Hour < 6 ? Hour : Hour - 20) % backgrounds.length
+    ];
+
+    if (theme.id === 'christmas') {
+        [
+            '--panel-bg',
+            '--panel-border',
+            '--button-bg',
+            '--button-border',
+            '--text-accent',
+            '--pet-name-color',
+            '--button-hover',
+        ].forEach(property => document.documentElement.style.removeProperty(property));
+        return;
+    }
 
     if (IsDay) {
         const DayHour = Hour - 6;
-        const Index = DayHour % DayBackgrounds.length;
-        Body.style.backgroundImage = DayBackgrounds[Index];
+        const Index = DayHour % theme.backgrounds.day.length;
 
         if (Index === 0) {
             document.documentElement.style.setProperty('--panel-bg', 'linear-gradient(160deg, #3a1f0f 0%, #1a0c06 50%, #0f0804 100%)');
@@ -487,8 +548,7 @@ function SetBackground() {
         }
     } else {
         const NightHour = Hour < 6 ? Hour : Hour - 20;
-        const Index = NightHour % NightBackgrounds.length;
-        Body.style.backgroundImage = NightBackgrounds[Index];
+        const Index = NightHour % theme.backgrounds.night.length;
 
         if (Index === 0) {
             document.documentElement.style.setProperty('--panel-bg', 'linear-gradient(160deg, #141432 0%, #0b0b1e 50%, #050510 100%)');
@@ -519,41 +579,104 @@ function ResetSleepTimer() {
     if (ActivityTimer) return;
 
     SleepTimer = setTimeout(() => {
-        if (Raccoon) {
-            Raccoon.src = 'imgs/sleep_raccoon.png';
-            Raccoon.classList.remove('pet-idle');
-        }
+        currentPetPose = 'sleep';
+        setPetImage();
+        Raccoon?.classList.remove('pet-idle');
     }, SleepDelay);
 }
 
 function WakeUp() {
     if (SleepTimer) clearTimeout(SleepTimer);
     if (ActivityTimer) clearTimeout(ActivityTimer);
-    if (Raccoon) {
-        Raccoon.src = 'imgs/raccoon.png';
-        Raccoon.classList.add('pet-idle');
+    SleepTimer = null;
+    ActivityTimer = null;
+    if (currentAnimationClass) Raccoon?.classList.remove(currentAnimationClass);
+    currentAnimationClass = null;
+    currentPetPose = 'idle';
+    setPetImage();
+    Raccoon?.classList.add('pet-idle');
+}
+
+function getWardrobeKey() {
+    return `luna-wardrobe-v1:${currentSaveKey || 'default_local_testing'}`;
+}
+
+function readWardrobe() {
+    try {
+        const stored = JSON.parse(localStorage.getItem(getWardrobeKey()) || '{}');
+        const ownedOutfits = Array.isArray(stored.ownedOutfits)
+            ? stored.ownedOutfits.filter(id => OutfitItemsData.some(item => item.outfitId === id))
+            : [];
+        const equippedOutfitId = OutfitItemsData.some(item =>
+            item.outfitId === stored.equippedOutfitId &&
+            (item.outfitId === 'classic' || ownedOutfits.includes(item.outfitId))
+        )
+            ? stored.equippedOutfitId
+            : 'classic';
+
+        return { ownedOutfits, equippedOutfitId };
+    } catch (error) {
+        console.error('Could not read the saved wardrobe:', error);
+        return { ownedOutfits: [], equippedOutfitId: 'classic' };
     }
+}
+
+function saveWardrobe(wardrobe) {
+    try {
+        localStorage.setItem(getWardrobeKey(), JSON.stringify(wardrobe));
+        return true;
+    } catch (error) {
+        console.error('Could not save the wardrobe:', error);
+        alert('Your wardrobe could not be saved in this browser. No Raccooins were spent.');
+        return false;
+    }
+}
+
+function getEquippedOutfitId() {
+    const wardrobe = readWardrobe();
+    if (wardrobe.equippedOutfitId !== 'classic') return wardrobe.equippedOutfitId;
+    return getActiveTheme().petOutfitId;
+}
+
+function setPetImage() {
+    if (!Raccoon) return;
+    const outfit = OutfitAssets[getEquippedOutfitId()] || OutfitAssets.classic;
+    const poseImages = outfit[currentPetPose] || OutfitAssets.classic[currentPetPose];
+    Raccoon.src = Array.isArray(poseImages)
+        ? poseImages[Math.floor(Math.random() * poseImages.length)]
+        : poseImages;
+}
+
+function equipOutfit(outfitId) {
+    const wardrobe = readWardrobe();
+    if (outfitId !== 'classic' && !wardrobe.ownedOutfits.includes(outfitId)) return;
+    wardrobe.equippedOutfitId = outfitId;
+    if (!saveWardrobe(wardrobe)) return;
+    setPetImage();
+    updateShopDisplay();
 }
 
 // ==========================================
 // AKTIVITÁSOK & ANIMÁCIÓK
 // ==========================================
 
-function PlayAnimation(Source, CssClass, DurationMS = 2000) {
+function PlayAnimation(Pose, CssClass, DurationMS = 2000) {
     WakeUp();
-    if (Raccoon) {
-        Raccoon.src = Source;
-        Raccoon.classList.remove('pet-idle');
-        if (CssClass) Raccoon.classList.add(CssClass);
+    currentPetPose = Pose;
+    setPetImage();
+    Raccoon?.classList.remove('pet-idle');
+    if (CssClass) {
+        Raccoon?.classList.add(CssClass);
+        currentAnimationClass = CssClass;
     }
 
     ActivityTimer = setTimeout(() => {
-        if (Raccoon) {
-            Raccoon.src = 'imgs/raccoon.png';
-            if (CssClass) Raccoon.classList.remove(CssClass);
-            Raccoon.classList.add('pet-idle');
-        }
         ActivityTimer = null;
+        currentPetPose = 'idle';
+        setPetImage();
+        if (currentAnimationClass) Raccoon?.classList.remove(currentAnimationClass);
+        currentAnimationClass = null;
+        Raccoon?.classList.add('pet-idle');
         ResetSleepTimer();
     }, DurationMS);
 }
@@ -576,13 +699,11 @@ function Activity(ActionType) {
     UpdateUI();
 
     if (ActionType === "Feed") {
-        const FeedImages = ['imgs/eat_raccoon.png', 'imgs/eat_raccoon_2.png'];
-        const RandomEatImg = FeedImages[Math.floor(Math.random() * FeedImages.length)];
-        PlayAnimation(RandomEatImg, 'pet-jumping', 1500);
+        PlayAnimation('feed', 'pet-jumping', 1500);
     } else if (ActionType === "Water") {
-        PlayAnimation('imgs/drink_raccoon.png', 'pet-jumping', 1500);
+        PlayAnimation('water', 'pet-jumping', 1500);
     } else if (ActionType === "Pet") {
-        PlayAnimation('imgs/pet_raccoon.png', 'pet-shaking', 1500);
+        PlayAnimation('pet', 'pet-shaking', 1500);
     }
 
     if (ActionType === "Feed" || ActionType === "Water") {
@@ -705,6 +826,51 @@ function BuyItem(ItemName, ItemPrice) {
     });
 }
 
+function BuyOutfit(outfit) {
+    const wardrobe = readWardrobe();
+    if (wardrobe.ownedOutfits.includes(outfit.outfitId)) {
+        equipOutfit(outfit.outfitId);
+        return;
+    }
+    if (Raccooins < outfit.price) {
+        alert("❌ You don't have enough Raccooins! 🦝");
+        return;
+    }
+
+    wardrobe.ownedOutfits.push(outfit.outfitId);
+    wardrobe.equippedOutfitId = outfit.outfitId;
+    if (!saveWardrobe(wardrobe)) return;
+
+    const reward = Math.floor(outfit.price * 1.5);
+    const levelBefore = GetCurrentLevel(RelationshipPoints);
+    Raccooins -= outfit.price;
+    RelationshipPoints += reward;
+    const levelAfter = GetCurrentLevel(RelationshipPoints);
+
+    setPetImage();
+    UpdateUI();
+    updateShopDisplay();
+    SavePetData({
+        action_type: 'BuyOutfit',
+        caused_level_up: levelAfter.level > levelBefore.level,
+        inc_items: 1,
+        inc_rp_items: reward,
+        inc_rc_spent: outfit.price,
+    });
+    LogAction({
+        action_type: 'BuyOutfit',
+        action_detail: outfit.name,
+        result: outfit.name,
+        rp_gained: reward,
+        rc_spent: outfit.price,
+        caused_level_up: levelAfter.level > levelBefore.level,
+        level_name_before: levelBefore.name,
+        level_name_after: levelAfter.name,
+        relationship_level_before: levelBefore.level,
+        relationship_level_after: levelAfter.level,
+    });
+}
+
 // ==========================================
 // SHOP SEARCH & SORT SYSTEM
 // ==========================================
@@ -735,41 +901,73 @@ function fuzzySearch(query, text) {
 function updateShopDisplay() {
     const container = document.querySelector('.ItemsContainer');
     if (!container) return;
-    
-    // Clear existing items
+
     container.innerHTML = '';
-    
+
     if (filteredShopItems.length === 0) {
-        container.innerHTML = '<p style="text-align: center; color: rgba(255,255,255,0.5); padding: 20px; font-size: 14px;">No items found</p>';
+        const emptyState = document.createElement('p');
+        emptyState.className = 'ShopEmptyState';
+        emptyState.textContent = currentShopCategory === 'outfits'
+            ? 'No outfits match your search.'
+            : 'No treats match your search.';
+        container.appendChild(emptyState);
         return;
     }
-    
-    // Rebuild item cards
+
+    const wardrobe = readWardrobe();
     filteredShopItems.forEach(item => {
         const itemCard = document.createElement('div');
         itemCard.className = 'ItemCard';
-        itemCard.innerHTML = `
-            <div class="ItemPreview">
-                <img src="${item.image}" title="${item.name}" alt="${item.name}" class="ItemImage">
-            </div>
-            <div class="ItemDetails">
-                <h3 class="ItemName">${item.name}</h3>
-                <p class="ItemPrice">Price: ${item.price}RC</p>
-                <button class="BuyButton" data-item="${item.id}" data-price="${item.price}">Buy</button>
-            </div>
-        `;
+        const preview = document.createElement('div');
+        preview.className = 'ItemPreview';
+        const image = document.createElement('img');
+        image.src = item.image;
+        image.alt = item.name;
+        image.title = item.name;
+        image.className = 'ItemImage';
+        preview.appendChild(image);
+
+        const details = document.createElement('div');
+        details.className = 'ItemDetails';
+        const name = document.createElement('h3');
+        name.className = 'ItemName';
+        name.textContent = item.name;
+        const price = document.createElement('p');
+        price.className = 'ItemPrice';
+
+        const button = document.createElement('button');
+        button.className = 'BuyButton';
+        button.type = 'button';
+        if (currentShopCategory === 'outfits') {
+            const isOwned = item.outfitId === 'classic' || wardrobe.ownedOutfits.includes(item.outfitId);
+            const isEquipped = wardrobe.equippedOutfitId === item.outfitId;
+            price.textContent = item.price
+                ? `Price: ${item.price.toLocaleString()}RC`
+                : 'Included · seasonal look in December';
+            button.textContent = isEquipped ? 'Equipped' : isOwned ? 'Equip' : 'Buy';
+            button.disabled = isEquipped;
+            button.setAttribute('aria-label', `${button.textContent} ${item.name}`);
+            button.addEventListener('click', () => {
+                if (isOwned) equipOutfit(item.outfitId);
+                else BuyOutfit(item);
+            });
+        } else {
+            price.textContent = `Price: ${item.price}RC`;
+            button.textContent = 'Buy';
+            button.dataset.item = item.id;
+            button.dataset.price = item.price;
+            button.addEventListener('click', () => BuyItem(item.id, item.price));
+        }
+
+        details.append(name, price, button);
+        itemCard.append(preview, details);
         container.appendChild(itemCard);
-        
-        // Add event listener to the buy button
-        const buyBtn = itemCard.querySelector('.BuyButton');
-        buyBtn.addEventListener('click', () => {
-            BuyItem(item.id, item.price);
-        });
     });
 }
 
 function searchShop(query) {
-    filteredShopItems = ShopItemsData.filter(item => 
+    const items = currentShopCategory === 'outfits' ? OutfitItemsData : ShopItemsData;
+    filteredShopItems = items.filter(item =>
         fuzzySearch(query, item.name)
     );
     applyShopSort(currentShopSort);
@@ -777,6 +975,7 @@ function searchShop(query) {
 
 function applyShopSort(sortType) {
     currentShopSort = sortType;
+    const items = currentShopCategory === 'outfits' ? OutfitItemsData : ShopItemsData;
     
     switch(sortType) {
         case 'name-asc':
@@ -786,13 +985,13 @@ function applyShopSort(sortType) {
             filteredShopItems.sort((a, b) => b.name.localeCompare(a.name));
             break;
         case 'price-asc':
-            filteredShopItems.sort((a, b) => a.price - b.price);
+            filteredShopItems.sort((a, b) => a.price - b.price || a.name.localeCompare(b.name));
             break;
         case 'price-desc':
-            filteredShopItems.sort((a, b) => b.price - a.price);
+            filteredShopItems.sort((a, b) => b.price - a.price || a.name.localeCompare(b.name));
             break;
-        default: // 'none'
-            filteredShopItems.sort((a, b) => ShopItemsData.indexOf(a) - ShopItemsData.indexOf(b));
+        default:
+            filteredShopItems.sort((a, b) => items.indexOf(a) - items.indexOf(b));
     }
     
     updateShopDisplay();
@@ -1352,6 +1551,19 @@ document.addEventListener('DOMContentLoaded', () => {
         applyShopSort(sortType);
     });
 
+    document.querySelectorAll('.ShopCategoryTab').forEach(tab => {
+        tab.addEventListener('click', () => {
+            currentShopCategory = tab.dataset.category;
+            document.querySelectorAll('.ShopCategoryTab').forEach(categoryTab => {
+                const isSelected = categoryTab === tab;
+                categoryTab.classList.toggle('active', isSelected);
+                categoryTab.setAttribute('aria-selected', String(isSelected));
+            });
+            document.getElementById('shop-items')?.setAttribute('aria-labelledby', tab.id);
+            searchShop(shopSearchInput?.value || '');
+        });
+    });
+
     // ==========================================
     // MOBIL PANEL RESPONSIVE VEZÉRLÉS (DISCORD WEBVIEW COMPATIBLE)
     // ==========================================
@@ -1397,7 +1609,8 @@ document.addEventListener('DOMContentLoaded', () => {
     // Rendszer automatikus indítása
     try {
         SetBackground();
-        setInterval(SetBackground, 60000); // Időjárás/háttér frissítés
+        setInterval(SetBackground, 60000);
+        setPetImage();
         ResetSleepTimer();
         setupDiscordActivity();
 

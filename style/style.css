@@ -966,3 +966,236 @@ body {
 .discord-mobile.force-mobile .mobile-nav-bar {
     top: 50px !important;
 }
+
+/* Seasonal theme overrides; the classic palette remains the unmodified default. */
+html[data-theme="christmas"] {
+    --panel-bg: linear-gradient(160deg, #17483d 0%, #102e2d 52%, #0b2028 100%);
+    --panel-border: #b98c57;
+    --button-bg: linear-gradient(135deg, #b94a43, #84343a);
+    --button-border: #e2b66e;
+    --text-accent: #ffe4a8;
+    --button-hover: #d15c4e;
+    color-scheme: dark;
+}
+
+html[data-theme="christmas"] body::before,
+html[data-theme="christmas"] body::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+}
+
+html[data-theme="christmas"] body::before {
+    inset: 0 0 auto;
+    height: 25px;
+    z-index: 1001;
+    background:
+        radial-gradient(ellipse at 50% 0, transparent 0 56%, #224538 58% 64%, transparent 66%) 0 0 / 120px 22px repeat-x,
+        radial-gradient(circle, #f8d77f 0 4px, #fff1bd 5px, transparent 9px) 12px 8px / 60px 20px repeat-x,
+        radial-gradient(circle, #cf6152 0 4px, #f5b9a2 5px, transparent 9px) 42px 11px / 60px 20px repeat-x;
+    filter: drop-shadow(0 2px 5px rgba(245, 204, 125, 0.35));
+}
+
+html[data-theme="christmas"] body::after {
+    z-index: 1000;
+    opacity: 0.48;
+    background-image:
+        radial-gradient(circle, rgba(255, 255, 255, 0.9) 0 1px, transparent 2px),
+        radial-gradient(circle, rgba(255, 255, 255, 0.72) 0 1.5px, transparent 2.5px),
+        radial-gradient(circle, rgba(255, 255, 255, 0.6) 0 1px, transparent 2px);
+    background-size: 83px 83px, 137px 137px, 197px 197px;
+    background-position: 12px 4px, 47px 26px, 96px 70px;
+    animation: christmas-snowfall 22s linear infinite;
+}
+
+@keyframes christmas-snowfall {
+    to {
+        background-position: 95px 620px, 4px 780px, 185px 540px;
+    }
+}
+
+html[data-theme="christmas"] #PetName {
+    color: #fff0c8;
+    text-shadow: 0 2px 8px rgba(0, 0, 0, 0.7), 0 0 20px rgba(243, 204, 128, 0.35);
+}
+
+html[data-theme="christmas"] .Button {
+    background: var(--button-bg);
+    border-color: var(--button-border);
+    box-shadow: inset 0 1px rgba(255, 255, 255, 0.18), 0 3px 9px rgba(7, 24, 23, 0.38);
+}
+
+html[data-theme="christmas"] .Button:hover {
+    background: var(--button-hover);
+}
+
+html[data-theme="christmas"] .Shop,
+html[data-theme="christmas"] .minigame-container {
+    border-color: var(--panel-border);
+    box-shadow:
+        0 8px 32px rgba(0, 0, 0, 0.58),
+        0 0 14px rgba(235, 192, 113, 0.15),
+        inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+html[data-theme="christmas"] .Shop::before,
+html[data-theme="christmas"] .minigame-container::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 18px;
+    right: 18px;
+    height: 12px;
+    pointer-events: none;
+    background:
+        radial-gradient(circle, #f7d783 0 3px, rgba(255, 239, 191, 0.78) 4px, transparent 7px) 0 3px / 48px 12px repeat-x,
+        radial-gradient(circle, #cf6152 0 3px, rgba(245, 190, 166, 0.7) 4px, transparent 7px) 24px 3px / 48px 12px repeat-x;
+}
+
+html[data-theme="christmas"] .CoinContainer,
+html[data-theme="christmas"] .LevelContainer,
+html[data-theme="christmas"] .RelationshipContainer {
+    border-color: rgba(226, 182, 110, 0.65);
+}
+
+html[data-theme="christmas"] #LevelTitle,
+html[data-theme="christmas"] .LevelValue,
+html[data-theme="christmas"] #RelationshipTitle,
+html[data-theme="christmas"] .RelationshipValue,
+html[data-theme="christmas"] .game-title,
+html[data-theme="christmas"] .game-status {
+    color: #f5dfbd;
+}
+
+html[data-theme="christmas"] .minigame-header {
+    border-bottom-color: rgba(226, 182, 110, 0.65);
+}
+
+html[data-theme="christmas"] .nav-btn,
+html[data-theme="christmas"] .ttt-cell,
+html[data-theme="christmas"] .memory-card,
+html[data-theme="christmas"] .scramble-container input,
+html[data-theme="christmas"] .catcher-area,
+html[data-theme="christmas"] .sushi-area {
+    border-color: rgba(226, 182, 110, 0.72);
+}
+
+html[data-theme="christmas"] .nav-btn,
+html[data-theme="christmas"] .memory-card {
+    background: #254c43;
+}
+
+html[data-theme="christmas"] .game-overlay {
+    background: rgba(10, 28, 27, 0.92);
+}
+
+html[data-theme="christmas"] .panel-close-btn {
+    background: #873a38 !important;
+    border-color: #dfab66 !important;
+}
+
+html[data-theme="christmas"] .BuyButton,
+html[data-theme="christmas"] .game-btn,
+html[data-theme="christmas"] .ShopSortDropdown,
+html[data-theme="christmas"] .ShopCategoryTab {
+    background: var(--button-bg);
+    border-color: var(--button-border);
+}
+
+html[data-theme="christmas"] .BuyButton:hover,
+html[data-theme="christmas"] .game-btn:hover,
+html[data-theme="christmas"] .ShopSortDropdown:hover,
+html[data-theme="christmas"] .ShopCategoryTab:hover {
+    background: var(--button-hover);
+}
+
+.ShopCategoryTabs {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 12px;
+}
+
+.ShopCategoryTab {
+    flex: 1;
+    min-height: 38px;
+    border: 1px solid var(--button-border);
+    border-radius: 9px;
+    background: var(--button-bg);
+    color: #fff;
+    font: 600 14px 'Fredoka', sans-serif;
+    cursor: pointer;
+    transition: background 0.2s, box-shadow 0.2s, transform 0.2s;
+}
+
+.ShopCategoryTab:hover {
+    background: var(--button-hover);
+}
+
+.ShopCategoryTab.active {
+    box-shadow: inset 0 -3px rgba(255, 235, 194, 0.75), 0 2px 8px rgba(0, 0, 0, 0.2);
+}
+
+.ShopCategoryTab:focus-visible {
+    outline: 2px solid #ffe4a8;
+    outline-offset: 2px;
+}
+
+.BuyButton:disabled {
+    cursor: default;
+    opacity: 0.78;
+    transform: none;
+}
+
+.ShopEmptyState {
+    padding: 22px 10px;
+    color: rgba(255, 255, 255, 0.68);
+    font-size: 14px;
+    text-align: center;
+}
+
+html[data-theme="christmas"] .ItemCard {
+    border-color: rgba(226, 230, 215, 0.15);
+}
+
+html[data-theme="christmas"] .ItemCard:hover {
+    border-color: rgba(236, 201, 135, 0.7);
+}
+
+html[data-theme="christmas"] .ItemPreview {
+    border-color: rgba(226, 182, 110, 0.55);
+}
+
+html[data-theme="christmas"] .Button,
+html[data-theme="christmas"] .BuyButton,
+html[data-theme="christmas"] .game-btn,
+html[data-theme="christmas"] .nav-btn,
+html[data-theme="christmas"] .ShopCategoryTab,
+html[data-theme="christmas"] .mobile-toggle-btn {
+    position: relative;
+    overflow: hidden;
+}
+
+html[data-theme="christmas"] .Button::after,
+html[data-theme="christmas"] .BuyButton::after,
+html[data-theme="christmas"] .game-btn::after,
+html[data-theme="christmas"] .nav-btn::after,
+html[data-theme="christmas"] .ShopCategoryTab::after,
+html[data-theme="christmas"] .mobile-toggle-btn::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 7px;
+    right: 7px;
+    height: 5px;
+    border-radius: 0 0 50% 50%;
+    background: linear-gradient(180deg, #fff 0%, #e8f0e9 65%, rgba(232, 240, 233, 0.2) 100%);
+    opacity: 0.92;
+    pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html[data-theme="christmas"] body::after {
+        animation: none;
+    }
+}

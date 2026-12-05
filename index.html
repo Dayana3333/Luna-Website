@@ -6,8 +6,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>Your Pet's Home</title>
 
-    <link rel="icon" type="image/x-icon" href="imgs/favicon.ico?v=68">
-    <link rel="stylesheet" href="style/style.css?v=68">
+    <link rel="icon" type="image/x-icon" href="imgs/favicon.ico?v=69">
+    <link rel="stylesheet" href="style/style.css?v=69">
 </head>
 
 <body>
@@ -135,7 +135,12 @@
             </select>
         </div>
 
-        <div class="ItemsContainer">
+        <div class="ShopCategoryTabs" role="tablist" aria-label="Shop categories">
+            <button class="ShopCategoryTab active" id="shop-foods-tab" type="button" role="tab" aria-selected="true" aria-controls="shop-items" data-category="foods">🍡 Treats</button>
+            <button class="ShopCategoryTab" id="shop-outfits-tab" type="button" role="tab" aria-selected="false" aria-controls="shop-items" data-category="outfits">🧥 Outfits</button>
+        </div>
+
+        <div class="ItemsContainer" id="shop-items" role="tabpanel" aria-labelledby="shop-foods-tab">
             <div class="ItemCard">
                 <div class="ItemPreview">
                     <img src="imgs/bubble-tea.png" title="Bubble Tea" alt="Bubble Tea" class="ItemImage">
@@ -253,8 +258,8 @@
         </div>
     </div>
 
-    <script src="vendor/supabase.js?v=68"></script>
-    <script type="module" src="config/config.js?v=68"></script>
+    <script src="vendor/supabase.js?v=69"></script>
+    <script type="module" src="config/config.js?v=69"></script>
 
 <script>
 (function(){
