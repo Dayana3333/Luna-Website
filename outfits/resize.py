@@ -1,18 +1,26 @@
 import os
+import sys
 import zipfile
 from pathlib import Path
 import numpy as np
-from PIL import Image, ImageFilter  # pyright: ignore[reportMissingImports]
+from PIL import Image
+from scipy import ndimage
 
-# 1. Check exact pixel width and height of raccoon.png (with fallback)
-ref_candidates = ["raccoon.png", "input_file_0.png"]
-ref_path = next((p for p in ref_candidates if os.path.exists(p)), None)
+BASE_DIR = Path(__file__).resolve().parent
+
+# 1. Check exact pixel width and height of reference image (with fallback)
+ref_candidates = [
+    BASE_DIR / "raccoon.png",
+    BASE_DIR / "input_file_0.png",
+    BASE_DIR / "cyberpunk_Luna2.jpg",
+]
+ref_path = next((p for p in ref_candidates if p.exists()), None)
 if ref_path is None:
     raise FileNotFoundError("Could not find raccoon.png or a reference image.")
 
 with Image.open(ref_path) as ref_img:
     target_w, target_h = ref_img.size
-print(f"Reference '{ref_path}' dimensions: {target_w}x{target_h} px")
+print(f"Reference '{ref_path.name}' dimensions: {target_w}x{target_h} px")
 
 
 def remove_white_bg_floodfill(
@@ -21,11 +29,6 @@ def remove_white_bg_floodfill(
     feather_thresh: int = 225,
     sigma: float = 0.7,
 ) -> np.ndarray:
-    """
-    Flood-fill from all four borders through edge-connected near-white pixels
-    so interior white details (eyes, fur, paw pads, bowl stripes) stay intact,
-    then apply light anti-aliased edge smoothing along the outer boundary.
-    """
     h, w, _ = rgb_arr.shape
 
     is_near_white = (
@@ -43,7 +46,6 @@ def remove_white_bg_floodfill(
     conn8 = np.ones((3, 3), dtype=int)
     bg_mask = ndimage.binary_propagation(seeds, mask=is_near_white, structure=conn8)
 
-    # Catch anti-aliased edge pixels touching the flooded background
     dilated_bg = ndimage.binary_dilation(bg_mask, structure=conn8)
     min_channel = rgb_arr.min(axis=2)
     edge_band = dilated_bg & (~bg_mask) & (min_channel >= feather_thresh)
@@ -68,10 +70,6 @@ def remove_white_bg_floodfill(
 
 
 def fit_and_center_canvas(rgba_img: Image.Image, out_w: int, out_h: int) -> Image.Image:
-    """
-    Preserve aspect ratio and center the character cleanly on an (out_w, out_h)
-    transparent canvas.
-    """
     src_w, src_h = rgba_img.size
     scale = min(out_w / src_w, out_h / src_h)
     new_w = max(1, int(round(src_w * scale)))
@@ -85,35 +83,53 @@ def fit_and_center_canvas(rgba_img: Image.Image, out_w: int, out_h: int) -> Imag
     return canvas
 
 
-# Map uploaded outfit files to clean game asset names
-outfit_map = {
-    "input_file_1.png": "raccoon-sitting-techwear.png",
-    "input_file_2.png": "raccoon-ramen-bowl-techwear.png",
-    "input_file_4.png": "raccoon-boba-ramen-techwear.png",
-    "input_file_6.png": "raccoon-pizza-techwear.png",
-    "input_file_8.png": "raccoon-eating-ramen-techwear.png",
-    "input_file_10.png": "raccoon-hearts-techwear.png",
-    "input_file_12.png": "raccoon-sleep-pumpkin-techwear.png",
-    "input_file_13.png": "raccoon-sleep-gadget-techwear.png",
+def resolve_input_file(arg: str) -> Path | None:
+    candidates = [
+        Path(arg),
+        Path.cwd() / arg,
+        BASE_DIR / arg,
+        BASE_DIR / Path(arg).name,
+    ]
+    return next((p for p in candidates if p.exists() and p.is_file()), None)
+
+
+# Optional custom output names; anything else defaults to "<stem>-transparent.png"
+custom_names = {
+    "cyberpunk_Luna2.jpg": "raccoon-sitting-techwear.png",
+    "cyberpunk_Luna3.jpg": "raccoon-ramen-bowl-techwear.png",
+    "cyberpunk_Luna4.jpg": "raccoon-boba-ramen-techwear.png",
+    "cyberpunk_Luna5.jpg": "raccoon-pizza-techwear.png",
+    "cyberpunk_Luna6.jpg": "raccoon-eating-ramen-techwear.png",
+    "cyberpunk_Luna7.jpg": "raccoon-hearts-techwear.png",
 }
 
-out_dir = Path("processed_outfits")
+cli_args = sys.argv[1:]
+if not cli_args:
+    print("Usage: python resize.py <image1> [image2 ...]")
+    sys.exit(1)
+
+out_dir = BASE_DIR / "processed_outfits"
 out_dir.mkdir(exist_ok=True)
 generated_files = []
 
-for src_name, dst_name in outfit_map.items():
-    if not os.path.exists(src_name):
+for arg in cli_args:
+    src_path = resolve_input_file(arg)
+    if src_path is None:
+        print(f"Skipping '{arg}' (file not found)")
         continue
-    rgb = np.array(Image.open(src_name).convert("RGB"))
+
+    dst_name = custom_names.get(src_path.name, f"{src_path.stem}.png")
+    rgb = np.array(Image.open(src_path).convert("RGB"))
     cutout = Image.fromarray(remove_white_bg_floodfill(rgb), mode="RGBA")
     final_img = fit_and_center_canvas(cutout, target_w, target_h)
     out_path = out_dir / dst_name
     final_img.save(out_path, format="PNG")
     generated_files.append(out_path)
+    print(f"Saved: {out_path}")
 
-zip_path = Path("luna-outfits.zip")
-with zipfile.ZipFile(zip_path, "w", compression=zipfile.ZIP_DEFLATED) as zf:
-    for fpath in generated_files:
-        zf.write(fpath, arcname=fpath.name)
-
-print(f"Bundled {len(generated_files)} transparent PNGs into {zip_path}")
+if generated_files:
+    zip_path = BASE_DIR / "luna-outfits.zip"
+    with zipfile.ZipFile(zip_path, "w", compression=zipfile.ZIP_DEFLATED) as zf:
+        for fpath in generated_files:
+            zf.write(fpath, arcname=fpath.name)
+    print(f"Bundled {len(generated_files)} transparent PNGs into {zip_path}")
