@@ -104,8 +104,15 @@ const OutfitItemsData = [
         id: 'lofi',
         name: 'Lofi Streamer',
         price: 2000,
-        image: 'outfits/lofi/raccoon_lofi.png',
+        image: 'outfits/lofi/idle-lofi.png',
         outfitId: 'lofi',
+    },
+    {
+        id: 'japanese',
+        name: 'Japanese Raccoon',
+        price: 15000,
+        image: 'outfits/japanese/idle-japanese.png',
+        outfitId: 'japanese',
     },
 ];
 
@@ -138,14 +145,24 @@ const OutfitAssets = {
         pet: 'outfits/cyberpunk/pet-techware.png',
     },
     lofi: {
-        idle: 'outfits/lofi/raccoon_lofi.png',
-        sleep: 'outfits/lofi/sleep_lofi.png',
+        idle: 'outfits/lofi/idle-lofi.png',
+        sleep: 'outfits/lofi/sleep-lofi.png',
         feed: [
-            'outfits/lofi/eat_lofi.png',
-            'outfits/lofi/eat_lofi2.png',
+            'outfits/lofi/eat-lofi.png',
+            'outfits/lofi/eat-lofi2.png',
         ],
-        water: 'outfits/lofi/drink_lofi.png',
-        pet: 'outfits/lofi/pet_lofi.png',
+        water: 'outfits/lofi/drink-lofi.png',
+        pet: 'outfits/lofi/pet-lofi.png',
+    },
+    japanese: {
+        idle: 'outfits/japanese/idle-japanese.png',
+        sleep: 'outfits/japanese/japanese-lofi.png',
+        feed: [
+            'outfits/japanese/eat-japanese.png',
+            'outfits/japanese/eat-japanese2.png',
+        ],
+        water: 'outfits/japanese/drink-japanese.png',
+        pet: 'outfits/japanese/pet-japanese.png',
     },
 };
 
