@@ -114,6 +114,13 @@ const OutfitItemsData = [
         image: 'outfits/japanese/idle-japanese.png',
         outfitId: 'japanese',
     },
+    {
+        id: 'fantasy',
+        name: 'Fantasy Raccoon',
+        price: 25,
+        image: 'outfits/fantasy/idle-fantasy.png',
+        outfitId: 'fantasy',
+    },
 ];
 
 const OutfitAssets = {
@@ -163,6 +170,16 @@ const OutfitAssets = {
         ],
         water: 'outfits/japanese/drink-japanese.png',
         pet: 'outfits/japanese/pet-japanese.png',
+    },
+    fantasy: {
+        idle: 'outfits/fantasy/idle-fantasy.png',
+        sleep: 'outfits/fantasy/sleep-fantasy.png',
+        feed: [
+            'outfits/fantasy/eat-fantasy.png',
+            'outfits/fantasy/eat-fantasy2.png',
+        ],
+        water: 'outfits/fantasy/drink-fantasy.png',
+        pet: 'outfits/fantasy/pet-fantasy.png',
     },
 };
 
