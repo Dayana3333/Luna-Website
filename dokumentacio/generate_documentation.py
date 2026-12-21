@@ -2,7 +2,6 @@ from __future__ import annotations
 
 import csv
 import os
-from shutil import copyfile
 from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageFont
@@ -357,7 +356,6 @@ def make_test_csv() -> None:
 def build_document() -> None:
     FIGURES.mkdir(parents=True, exist_ok=True)
     create_architecture_figure(FIGURES / "webes_architektura.png")
-    copyfile(FIGURES / "webes_architektura.png", FIGURES / "architektura-forras.png")
     create_ui_figure(FIGURES / "kepernyoterv_asztali.png")
     create_outfit_figure(FIGURES / "luna_outfitok.png")
     make_test_csv()
