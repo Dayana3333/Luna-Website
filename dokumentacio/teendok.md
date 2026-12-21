@@ -2,25 +2,28 @@
 
 ## 1. Valódi képernyőképek
 
-Készítsetek egy klasszikus témájú asztali és egy mobil képernyőképet, mentsétek őket a `dokumentacio/abrak` mappába, majd a DOCX 3. fejezetében cseréljétek le velük a képernyőtervet (a mobilképet tegyétek mellé).
+Készítsetek egy klasszikus témájú asztali és egy mobil képernyőképet, mentsétek a `dokumentacio/abrak` mappába, majd a DOCX 3. fejezetében cseréljétek le velük a képernyőtervet (a mobilképet tegyétek mellé).
 
-## 2. Tesztek
+## 2. Tesztelés
 
-1. A 20 teszteset a [`teszteles/funkcionalis_tesztesetek.csv`](./teszteles/funkcionalis_tesztesetek.csv) fájlban van. Mindegyiknél hajtsátok végre az „Előfeltétel / lépések” mezőt, majd ugyanabban a sorban töltsétek ki a „Tényleges eredmény” és „Státusz” mezőt.
-2. A tesztelő nevét, dátumot, böngésző/verziót, URL-t és képernyőméretet a DOCX 6. fejezetében, az automatikus teszt összefoglalója alá írjátok.
-3. Sikertelenségnél a CSV „Tényleges eredmény” mezőjébe írjátok a pontos lépéseket és tapasztalt hibát; a képernyőképet `dokumentacio/abrak/teszt-TXX-hiba.png` néven mentsétek, és a fájlnevét is írjátok a CSV-be. Javítás után ismételjétek meg az adott esetet, majd frissítsétek az eredményt és státuszt.
-4. Az opcionális automatikus futtatáshoz zárjátok be a DOCX-et, repo-gyökérből PowerShellben futtassátok:
+1. Nyissátok meg a publikált weboldalt és a [`teszteles/funkcionalis_tesztesetek.csv`](./teszteles/funkcionalis_tesztesetek.csv) fájlt. Haladjatok végig a 20 eseten: hajtsátok végre az „Előfeltétel / lépések” mezőt, majd hasonlítsátok az eredményt az „Elvárt eredményhez”.
+2. Minden CSV-sor „Tényleges eredmény” mezőjébe írjátok le, mit tapasztaltatok, a „Státusz” mezőbe pedig: „Megfelelt”, „Nem felelt meg” vagy ha nem végezhető el, „Blokkolt”. A DOCX 6.1 és 6.2 táblázataiban is frissítsétek az adott eset státuszát.
+3. A DOCX 6. fejezetében, az automatikus teszt összefoglalója alá írjátok be a tesztelő nevét, a dátumot, a böngésző és verziója nevét, a weboldal URL-jét és a képernyőméretet.
+4. Sikertelen esetnél a CSV-ben rögzítsétek a pontos lépéseket és a tapasztalt hibát; a képernyőképet `dokumentacio/abrak/teszt-TXX-hiba.png` néven mentsétek, és írjátok be a fájlnevét is. Javítás után ismételjétek meg a tesztet, majd frissítsétek az eredményt és státuszt.
+5. Az automatikus teszt opcionális. Repo-gyökérből PowerShellben futtatható:
 
    ```powershell
    py -m pip install -r dokumentacio\teszteles\requirements-automatikus.txt
    py dokumentacio\teszteles\automatikus_funkcionalis_tesztek.py
    ```
 
-   Ez helyi mock API-t használ, nem ír az éles adatbázisba; a T20 ezért nem igazolja az éles Worker/Supabase működését. Az automatikus futtató felülírja a CSV és a DOCX tesztstátuszait, ezért kézi eredmények rögzítése után ne futtassátok újra.
+   Helyi mock API-t használ, nem ír az éles adatbázisba. A T20 így nem igazolja az éles Worker/Supabase működését. Újrafuttatása felülírja a CSV és a DOCX tesztstátuszait, ezért a kézi eredmények rögzítése után ne futtassátok újra.
 
 ## 3. Adatbázis
 
-Supabase Dashboard → **SQL Editor** → **New query**: futtassátok le külön-külön az alábbi két lekérdezést. Mindkét eredménytáblában válasszátok az **Export/Download CSV** lehetőséget, majd csatoljátok ide a két CSV-t. Rekordadatot vagy titkos kulcsot ne exportáljatok.
+### Opcionális Supabase-sémainformáció
+
+A mostani oszlopnévlista a mezők áttekintéséhez megfelelő; az egyes sorok aktuális értékeit (például az egyenlegeket) nem szükséges elküldeni. Ha a tanár adattípusokat, nullázhatóságot vagy kulcsokat is kér, a Supabase Dashboard **SQL Editor** felületén futtassátok le az alábbi lekérdezéseket, majd a Results táblát exportáljátok CSV-be vagy másoljátok ki. Titkos kulcsot és valódi felhasználói rekordokat ne exportáljatok.
 
 Oszlopok és adattípusok:
 
@@ -47,23 +50,32 @@ Elsődleges és idegen kulcsok:
 
 ```sql
 select
-  conrelid::regclass as table_name,
-  case contype
-    when 'p' then 'PRIMARY KEY'
-    when 'f' then 'FOREIGN KEY'
-  end as constraint_type,
-  pg_get_constraintdef(oid) as definition
-from pg_constraint
-where conrelid in (
-  'public.pet_data'::regclass,
-  'public.activity_log'::regclass,
-  'public.user_guild_data'::regclass,
-  'public.user_global_data'::regclass
-)
-  and contype in ('p', 'f')
-order by table_name, constraint_type;
+  tc.table_name,
+  tc.constraint_type,
+  kcu.column_name,
+  ccu.table_name as referenced_table,
+  ccu.column_name as referenced_column
+from information_schema.table_constraints tc
+left join information_schema.key_column_usage kcu
+  on tc.constraint_name = kcu.constraint_name
+  and tc.table_schema = kcu.table_schema
+left join information_schema.constraint_column_usage ccu
+  on tc.constraint_name = ccu.constraint_name
+  and tc.table_schema = ccu.table_schema
+where tc.table_schema = 'public'
+  and tc.table_name in (
+    'pet_data',
+    'activity_log',
+    'user_guild_data',
+    'user_global_data'
+  )
+  and tc.constraint_type in ('PRIMARY KEY', 'FOREIGN KEY')
+order by tc.table_name, tc.constraint_type, kcu.column_name;
 ```
+
+Az exportált sémametaadatot be lehet tenni a dokumentációba; az adatok aktuális értékeit tartalmazó rekordexport nem szükséges.
+A két exportált CSV-t csatoljátok ide.
 
 ## 4. Csapatadatok
 
-A DOCX címlapján töltsétek ki a csapattagok nevét, osztályt, iskolát és beadási dátumot; a 7. fejezet csapattáblájába írjátok be mindenki valódi feladatait.
+A DOCX címlapján töltsétek ki a csapattagok nevét, az osztályt, az iskolát és a beadási dátumot; a 7. fejezet táblázatába írjátok be a valós feladatmegosztást.

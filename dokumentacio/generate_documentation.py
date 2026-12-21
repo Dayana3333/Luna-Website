@@ -133,7 +133,7 @@ def create_architecture_figure(path: Path) -> None:
 
     draw.rounded_rectangle((65, 850, 1735, 920), radius=18, fill="#FFF6E7", outline="#D5A34A", width=2)
     draw.text((95, 872), "A közös vendégmentés szándékos: a webes látogatók ugyanazt a Luna-állapotot használják.", fill="#694B1E", font=small)
-    draw.text((70, 950), "Terv: a ruhatár később localStorage helyett adatbázisba menthető. A Discord OAuth nem része ennek a webes ábrának.", fill=muted, font=small)
+    draw.text((70, 950), "Terv: adatbázis-alapú ruhatár és eszközök közti szinkron. A Discord OAuth nem része ennek a webes ábrának.", fill=muted, font=small)
     image.save(path)
 
 
@@ -469,7 +469,7 @@ def build_document() -> None:
     add_body(doc, "A projekt nem egy mindennapi ügyintézési problémát automatizál, hanem egy egyszerű, közös élményt kínál: a statikus weboldal helyett állapotot kezel, visszajelzést ad és rövid játékmeneteket fűz egy karakter köré. A felhasználó számára azonnali vizuális reakciót, célokat (kapcsolati szintek és játékfeloldások), valamint gyűjthető kozmetikai elemeket ad.")
     add_heading(doc, "A dokumentált rendszer határai", 2)
     add_body(doc, "Az önálló weboldal nem igényel Discord-belépést a kliensoldali indításhoz; a webes vendégmód a közös `default_local_testing` kulcsot használja, ezért a látogatók ugyanazt a Luna-állapotot látják és módosítják. Ez szándékos, közös vendégélmény. Nincs külön webes felhasználói fiók vagy admin felület.")
-    add_body(doc, "A megvásárolt outfit és a felszerelés jelenleg a böngésző `localStorage` tárhelyére kerül, ezért nem szinkronizálódik másik eszközre. Ez ideiglenes megoldás; a csapat jövőbeli terve a ruhatár adatbázisba mentése.")
+    add_body(doc, "A megvásárolt outfit és a felszerelés jelenleg a böngésző `localStorage` tárhelyére kerül, ezért nem szinkronizálódik másik eszközre. Ez ideiglenes megoldás; jövőbeli terv a ruhatár adatbázisba mentése, hogy a ruhák eszközök között is szinkronizálódjanak.")
     add_heading(doc, "Projektlinkek", 2)
     add_bullets(doc, ["Weboldal: https://dayana3333.github.io/Luna-Website/", "GitHub: https://github.com/Dayana3333/Luna-Website", "Trello: https://trello.com/b/xMuzRv77"], compact=True)
 
@@ -621,7 +621,7 @@ def build_document() -> None:
     add_heading(doc, "Ismert korlátok és nyitott kérdések", 2)
     add_bullets(doc, [
         "A webes vendégmód szándékosan közös `default_local_testing` kulcsot használ, így a látogatók ugyanazt a Luna-állapotot használják.",
-        "A ruhaállapot jelenleg böngészőhöz kötött localStorage-ban van; a ruhatár adatbázisba mentése jövőbeli fejlesztési terv.",
+        "A ruhaállapot jelenleg böngészőhöz kötött localStorage-ban van; jövőbeli terv az adatbázisba mentés, hogy a ruhák eszközök között is szinkronizálódjanak.",
         "A webes felületen nem található adat-/rekordtörlő funkció.",
         "Bootstrap betöltését a jelenlegi HTML-ben nem találtuk; a kiírás követelményével egyeztetni kell.",
         "A karácsonyi háttér telefonos hibája ismert és jelenleg nem javítandó; a dokumentum nem állítja, hogy ez a háttér mobilon hibátlan.",
@@ -685,7 +685,7 @@ def build_document() -> None:
     ], font_size=8.8, widths=[4.2, 11.3])
     add_body(doc, "Trello: https://trello.com/b/xMuzRv77   |   GitHub: https://github.com/Dayana3333/Luna-Website")
     add_heading(doc, "Összegzés és továbbfejlesztési lehetőségek", 2)
-    add_body(doc, "Elkészült egy karaktergondozásra, boltra, keresésre/rendezésre, ruhákra és hat minijátékra épülő webes felület, valamint a Supabase/Worker mentési és naplózási útvonal. A webes vendégek közös mentési kulcsa szándékos. További fejlesztési terv a ruhatár adatbázisba mentése, valamint – ha a projekt célja később indokolja – a hozzáférhetőség és a tesztautomatizálás fejlesztése.")
+    add_body(doc, "Elkészült egy karaktergondozásra, boltra, keresésre/rendezésre, ruhákra és hat minijátékra épülő webes felület, valamint a Supabase/Worker mentési és naplózási útvonal. A webes vendégek közös mentési kulcsa szándékos. További fejlesztési terv a ruhatár adatbázisba mentése és az eszközök közti szinkronizálás, valamint – ha a projekt célja később indokolja – a hozzáférhetőség és a tesztautomatizálás fejlesztése.")
     add_heading(doc, "Felhasznált források", 2)
     add_bullets(doc, [
         "Elsődleges: Luna forráskód és élő weboldal – https://github.com/Dayana3333/Luna-Website ; https://dayana3333.github.io/Luna-Website/",
