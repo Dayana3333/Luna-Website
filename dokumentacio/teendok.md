@@ -6,4 +6,4 @@ Készítsetek egy klasszikus témájú asztali és egy mobil képernyőképet, m
 
 ## 2. Csapatadatok
 
-A DOCX címlapján töltsétek ki a csapattagok nevét, az osztályt, az iskolát és a beadási dátumot; a 7. fejezet táblázatába írjátok be a valós feladatmegosztást.
+A DOCX 7. fejezetének táblázatába írjátok be, ki milyen feladatot végzett a projektben.
