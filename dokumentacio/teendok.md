@@ -1,5 +1,9 @@
 # Beadás előtti teendők
 
-## 1. Valódi képernyőképek
+## Végleges PDF-export
 
-Készítsetek egy klasszikus témájú asztali és egy mobil képernyőképet, mentsétek a `dokumentacio/abrak` mappába, majd a DOCX 3. fejezetében cseréljétek le velük a képernyőtervet (a mobilképet tegyétek mellé).
+A végleges DOCX átnézése után exportáljátok PDF-be, és ellenőrizzétek, hogy a dokumentum legfeljebb 30 oldalas, a képek pedig jól láthatók.
+
+## Cloudflare Worker biztonságának rendezése
+
+A Cloudflare-ben futó Worker nyilvános adatíró végpontjai jelenleg nem ellenőrzik a hívó személyazonosságát és jogosultságát. A szolgáltatási kulcs szerveroldali tárolása önmagában nem akadályozza meg a jogosulatlan adatírást. A Workerben szerveroldali hitelesítést, jogosultság-ellenőrzést és adatvalidációt kell bevezetni, majd a javított változatot telepíteni Cloudflare-re. A repóból törölt helyi forrásfájl nem módosítja a már telepített Worker működését.
